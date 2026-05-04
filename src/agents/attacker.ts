@@ -1,5 +1,5 @@
 import { callClaudeWithContext, parseJson } from "../utils/claude.js";
-import type { AttackerResult, FileDiff, PRInfo } from "../types/index.js";
+import type { AttackerResult, FileDiff, PRInfo, VulnType } from "../types/index.js";
 
 const SYSTEM_PROMPT = `You are an elite red-team security engineer performing offensive security analysis on a GitHub Pull Request diff.
 
@@ -50,7 +50,7 @@ interface AttackerRawResult {
 
 export async function runAttackerAgent(
   prInfo: PRInfo,
-  diffs: FileDiff[],
+  _diffs: FileDiff[],
   diffContext: string,
 ): Promise<AttackerResult> {
   console.log("[attacker] Scanning for exploits...");
@@ -105,16 +105,16 @@ If no exploitable issues are found in the diff, return an empty findings array.`
   return {
     findings: result.findings.map((f) => ({
       ...f,
-      type: f.type as AttackerResult["findings"][0]["type"],
+      type: f.type as VulnType,
       severity: f.severity as AttackerResult["findings"][0]["severity"],
       payloads: f.payloads?.map((p) => ({
         ...p,
-        type: p.type as AttackerResult["findings"][0]["payloads"][0]["type"],
+        type: p.type as VulnType,
       })),
     })),
     payloads: result.payloads.map((p) => ({
       ...p,
-      type: p.type as AttackerResult["payloads"][0]["type"],
+      type: p.type as VulnType,
     })),
     summary: result.summary,
   };

@@ -1,5 +1,5 @@
 import { callClaudeWithContext, parseJson } from "../utils/claude.js";
-import type { FileDiff, PRInfo, ReviewerResult } from "../types/index.js";
+import type { FileDiff, PRInfo, ReviewerResult, VulnType } from "../types/index.js";
 
 const SYSTEM_PROMPT = `You are a senior application security engineer conducting a contextual code review with deep security expertise.
 
@@ -45,7 +45,7 @@ interface ReviewerRawResult {
 
 export async function runReviewerAgent(
   prInfo: PRInfo,
-  diffs: FileDiff[],
+  _diffs: FileDiff[],
   diffContext: string,
 ): Promise<ReviewerResult> {
   console.log("[reviewer] Performing contextual SAST...");
@@ -95,7 +95,7 @@ If no security issues are found in the changed lines, return an empty findings a
   return {
     findings: result.findings.map((f) => ({
       ...f,
-      type: f.type as ReviewerResult["findings"][0]["type"],
+      type: f.type as VulnType,
       severity: f.severity as ReviewerResult["findings"][0]["severity"],
     })),
     summary: result.summary,

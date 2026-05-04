@@ -4,6 +4,7 @@ import type {
   PrioritizedFinding,
   ReviewerResult,
   RiskResult,
+  VulnType,
 } from "../types/index.js";
 
 const SYSTEM_PROMPT = `You are a principal security engineer responsible for risk triage and prioritization.
@@ -124,7 +125,7 @@ Respond with this exact JSON structure:
     lineEnd: f.lineEnd,
     codeSnippet: f.codeSnippet,
     payloads: f.payloads?.map((p) => ({
-      type: p.type as PrioritizedFinding["payloads"][0]["type"],
+      type: p.type as VulnType,
       value: p.value,
       description: p.description,
       context: p.context,
